@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d18">
+<title>Wallpaper Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d18;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:25px 20px 15px}
+.logo{font-size:25px;font-weight:bold;color:#b58aff}
+.sub{color:#aaa;font-size:13px;margin-top:7px}
+h2{font-size:19px;margin:20px 0 13px}
+main{padding:0 17px}
+.search{display:flex;gap:8px;background:#211a2d;border:1px solid #493363;border-radius:13px;padding:13px}
+.search input{background:none;border:0;outline:0;color:white;width:100%;font-size:15px}
+button{cursor:pointer}
+.search button,.primary{background:#8752d6;color:white;border:0;border-radius:9px;padding:10px 14px}
+.chips{display:flex;gap:8px;overflow:auto;margin:17px 0}
+.chip{white-space:nowrap;background:#251d32;color:#d9c5ff;border:1px solid #453354;border-radius:20px;padding:9px 13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wall{position:relative;overflow:hidden;border-radius:13px;background:#251d32}
+.wall img{width:100%;height:220px;object-fit:cover;display:block}
+.wall p{margin:9px;font-size:13px}
+.heart{position:absolute;right:9px;top:9px;background:#17101dbb;border:0;border-radius:50%;padding:9px;color:white;font-size:18px}
+.active{color:#e5aaff}
+.page{display:none}
+.page.show{display:block}
+.panel{background:#211a2d;border:1px solid #493363;border-radius:14px;padding:17px;margin:15px 0}
+select{background:#30243f;color:white;border:1px solid #674b86;border-radius:9px;padding:12px;width:100%;margin:10px 0}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#191321;border-top:1px solid #382747;display:flex;justify-content:space-around;padding:12px 3px}
+.nav{background:none;border:0;color:#aaa;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.nav b{font-size:20px}
+.nav.selected{color:#bd91ff}
+.muted{color:#aaa;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✦ Wallpaper Hub</div>
+<div class="sub">Sua tela, seu estilo, infinitas possibilidades.</div>
+</header>
+<main>
+<section id="home" class="page show">
+<h2>Encontre seu próximo wallpaper</h2>
+<div class="search">
+<input id="query" placeholder="Pesquisar um tema...">
+<button onclick="search()">⌕</button>
+</div>
+<div class="chips">
+<button class="chip" onclick="choose('Anime')">Anime</button>
+<button class="chip" onclick="choose('Natureza')">Natureza</button>
+<button class="chip" onclick="choose('Carros')">Carros</button>
+<button class="chip" onclick="choose('Espaço')">Espaço</button>
+<button class="chip" onclick="choose('Paisagens')">Paisagens</button>
+</div>
+<h2 id="resultTitle">Descubra wallpapers</h2>
+<div class="grid" id="gallery"></div>
+<p class="muted" id="notice">Imagens demonstrativas. A integração com Pinterest será uma etapa futura.</p>
+</section>
+
+<section id="favorites" class="page">
+<h2>♡ Meus favoritos</h2>
+<div class="grid" id="favoriteGrid"></div>
+<p class="muted">As imagens favoritedas aparecerão aqui.</p>
+</section>
+
+<section id="library" class="page">
+<h2>Minha biblioteca</h2>
+<div class="panel">
+<h3>Suas imagens</h3>
+<p class="muted">Futuramente você poderá importar fotos da galeria do celular e organizar suas coleções aqui.</p>
+</div>
+</section>
+
+<section id="automation" class="page">
+<h2>Automação de wallpapers</h2>
+<div class="panel">
+<h3>Troca automática</h3>
+<p class="muted">Configure como gostaria que seus wallpapers fossem alternados.</p>
+<label>Intervalo de troca</label>
+<select id="interval">
+<option>30 minutos</option>
+<option>1 hora</option>
+<option>3 horas</option>
+<option>6 horas</option>
+<option>12 horas</option>
+<option>24 horas</option>
+</select>
+<label>Onde aplicar</label>
+<select id="screen">
+<option>Tela inicial</option>
+<option>Tela de bloqueio</option>
+<option>Ambas</option>
+</select>
+<button class="primary" onclick="saveSettings()">Salvar preferências</button>
+<p id="saved" class="muted"></p>
+</div>
+<div class="panel">
+<h3>Como vai funcionar?</h3>
+<p class="muted">O aplicativo usará suas imagens selecionadas para preparar uma sequência de wallpapers. A troca real automática será implementada na versão Android.</p>
+</div>
+</section>
+</main>
+
+<nav class="bottom">
+<button class="nav selected" onclick="tab('home',this)"><b>⌂</b>Início</button>
+<button class="nav" onclick="tab('favorites',this)"><b>♡</b>Favoritos</button>
+<button class="nav" onclick="tab('library',this)"><b>▧</b>Biblioteca</button>
+<button class="nav" onclick="tab('automation',this)"><b>◷</b>Automação</button>
+</nav>
+
+<script>
+const images=[
+{title:"Anime aesthetic",tag:"Anime",url:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600"},
+{title:"Céu estrelado",tag:"Espaço",url:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600"},
+{title:"Montanhas",tag:"Natureza",url:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600"},
+{title:"Carro esportivo",tag:"Carros",url:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600"},
+{title:"Floresta",tag:"Natureza",url:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=600"},
+{title:"Paisagem noturna",tag:"Paisagens",url:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600"}
+];
+let favorites=JSON.parse(localStorage.getItem("wh-favorites")||"[]");
+let current=images;
+
+function render(list){
+const gallery=document.getElementById("gallery");
+gallery.innerHTML="";
+list.forEach(item=>{
+const index=images.indexOf(item);
+const liked=favorites.includes(index);
+gallery.innerHTML+=`<div class="wall">
+<img src="${item.url}" alt="${item.title}">
+<button class="heart ${liked?'active':''}" onclick="favorite(${index})">${liked?'♥':'♡'}</button>
+<p>${item.title}</p></div>`;
+});
+}
+function favorite(i){
+if(favorites.includes(i))favorites=favorites.filter(x=>x!==i);
+else favorites.push(i);
+localStorage.setItem("wh-favorites",JSON.stringify(favorites));
+render(current);
+renderFavorites();
+}
+function renderFavorites(){
+document.getElementById("favoriteGrid").innerHTML=favorites.map(i=>
+`<div class="wall"><img src="${images[i].url}"><p>${images[i].title}</p><button class="primary" onclick="favorite(${i})">Remover</button></div>`
+).join("");
+}
+function search(){
+const q=document.getElementById("query").value.toLowerCase().trim();
+current=images.filter(x=>(x.title+" "+x.tag).toLowerCase().includes(q));
+document.getElementById("resultTitle").textContent=q?"Resultados demonstrativos: "+q:"Descubra wallpapers";
+render(current);
+}
+function choose(q){
+document.getElementById("query").value=q;
+search();
+}
+function tab(id,button){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("show"));
+document.getElementById(id).classList.add("show");
+document.querySelectorAll(".nav").forEach(x=>x.classList.remove("selected"));
+button.classList.add("selected");
+if(id==="favorites")renderFavorites();
+}
+function saveSettings(){
+localStorage.setItem("wh-interval",document.getElementById("interval").value);
+localStorage.setItem("wh-screen",document.getElementById("screen").value);
+document.getElementById("saved").textContent="✓ Preferências salvas neste dispositivo!";
+}
+render(images);
+</script>
+</body>
+</html>
